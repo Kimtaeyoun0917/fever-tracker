@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="해열제 교차복용" />
+  <title>해열제 교차복용 기록</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='35' cy='50' r='20' fill='%23ef4444'/%3E%3Ccircle cx='65' cy='50' r='20' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='35' cy='50' r='20' fill='%23ef4444'/%3E%3Ccircle cx='65' cy='50' r='20' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162032;
+      --card-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #283548;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --accent: #38bdf8;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --blue-bg: rgba(59, 130, 246, 0.1);
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --accent: #0284c7;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    .child-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .child-tabs::-webkit-scrollbar { display: none; }
+
+    .child-tab {
+      position: relative;
+      flex: 1;
+      min-width: 96px;
+      padding: 10px 24px 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .child-tab.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--card-2);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    .child-tab small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .child-del {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 18px;
+      text-align: center;
+      padding: 0;
+      cursor: pointer;
+    }
+    .child-del:hover {
+      background: var(--red);
+      color: #fff;
+    }
+    .child-add-btn {
+      flex: 0 0 auto;
+      min-width: 56px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-card {
+      border-left: 5px solid var(--accent);
+    }
+    .status-card.next-red { border-left-color: var(--red); }
+    .status-card.next-blue { border-left-color: var(--blue); }
+
+    .status-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-next {
+      font-size: 1.28rem;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .status-countdown {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .status-countdown.due { color: var(--amber); }
+
+    .badge-drug {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .badge-red { background: var(--red-bg); color: #fca5a5; border: 1px solid var(--red); }
+    .badge-blue { background: var(--blue-bg); color: #93c5fd; border: 1px solid var(--blue); }
+    [data-theme="light"] .badge-red { color: #b91c1c; }
+    [data-theme="light"] .badge-blue { color: #1d4ed8; }
+
+    .elapsed-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .elapsed-box {
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+    .elapsed-box .title { font-weight: 700; display: flex; justify-content: space-between; }
+    .elapsed-box .val { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
+    .safe-ok { color: var(--green); }
+    .safe-warn { color: var(--amber); }
+
+    .status-tools {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-sub {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .dose-guide {
+      font-size: 0.78rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      color: var(--muted);
+    }
+    .dose-guide strong { color: var(--text); }
+    .dose-disclaimer {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      color: var(--amber);
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .time-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    input[type="time"], input[type="text"], input[type="number"], input[type="url"] {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .time-input {
+      flex: 1;
+      font-size: 1.15rem;
+      text-align: center;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      flex: 1;
+      min-width: 52px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .chip:active { transform: scale(0.96); }
+    .chip.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    .drug-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .drug-btn {
+      position: relative;
+      border-radius: 16px;
+      padding: 16px 10px;
+      border: 2px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .drug-btn:active { transform: scale(0.97); }
+
+    .drug-btn .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+    }
+    .drug-btn.red .dot { background: var(--red); box-shadow: 0 0 12px var(--red); }
+    .drug-btn.blue .dot { background: var(--blue); box-shadow: 0 0 12px var(--blue); }
+
+    .drug-btn .name { font-size: 1.15rem; font-weight: 900; }
+    .drug-btn .sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.25; }
+
+    .drug-btn.red.selected {
+      border-color: var(--red);
+      background: var(--red-bg);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+    .drug-btn.blue.selected {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    .rec-tag {
+      position: absolute;
+      top: -9px;
+      right: 10px;
+      background: var(--green);
+      color: #052e16;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .warn-banner {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber);
+      color: #fcd34d;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    [data-theme="light"] .warn-banner { color: #b45309; }
+    .warn-banner.show { display: block; }
+
+    .memo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .memo-grid input { width: 100%; font-size: 0.92rem; }
+    .memo-full { width: 100%; font-size: 0.92rem; margin-bottom: 14px; }
+
+    .save-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+    }
+    .save-btn:active { transform: scale(0.98); }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .timeline-header h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+
+    .copy-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .log-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .log-left { flex: 1; }
+    .log-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .log-time { font-weight: 800; font-size: 0.95rem; }
+    .log-temp {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-bg);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .log-meta { font-size: 0.82rem; color: var(--muted); }
+    .log-actions { display: flex; gap: 4px; }
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 1.08rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .field input { width: 100%; font-size: 0.9rem; }
+
+    .child-edit-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr auto;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .sync-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="app-title">🌡️ 해열제 교차복용</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-sync" title="부부 동기화">🔄 <span id="sync-label">동기화</span></button>
+        <button class="icon-btn" id="btn-theme" title="화면 테마">🌙</button>
+        <button class="icon-btn" id="btn-settings" title="설정">⚙️</button>
+      </div>
+    </div>
+
+    <div class="child-tabs" id="child-tabs"></div>
+
+    <!-- 1. 다음 복용 예정 (초컴팩트 요약 카드) -->
+    <div class="card status-card" id="status-card">
+      <div class="status-main">
+        <div>
+          <div class="status-label">다음 복용 예정</div>
+          <div class="status-next" id="status-next">기록 없음</div>
+          <div class="status-countdown" id="status-countdown">첫 복용을 기록하면 카운트다운이 시작됩니다</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 복용 기록 입력 카드 (메인 1화면) -->
+    <div class="card">
+      <div class="section-label">
+        <span>⏰ 복용 시각</span>
+        <span id="date-hint" style="font-weight:500;"></span>
+      </div>
+      <div class="time-row">
+        <input type="time" id="input-time" class="time-input" />
+      </div>
+      <div class="chip-row" id="time-chips">
+        <button class="chip" data-min="-15">-15분</button>
+        <button class="chip" data-min="-10">-10분</button>
+        <button class="chip" data-min="-5">-5분</button>
+        <button class="chip" data-min="5">+5분</button>
+        <button class="chip active" data-min="0">지금</button>
+      </div>
+
+      <div class="section-label"><span>💊 해열제 선택</span></div>
+      <div class="drug-grid">
+        <button class="drug-btn red" id="btn-red" data-drug="red">
+          <div class="dot"></div>
+          <div class="name">빨간약</div>
+          <div class="sub">아세트아미노펜<br>(타이레놀·챔프 빨강)</div>
+        </button>
+        <button class="drug-btn blue" id="btn-blue" data-drug="blue">
+          <div class="dot"></div>
+          <div class="name">파란약</div>
+          <div class="sub">이부/덱시부프로펜<br>(부루펜·챔프 파랑·맥시)</div>
+        </button>
+      </div>
+
+      <div class="warn-banner" id="warn-banner"></div>
+
+      <div class="section-label">
+        <span>⏱️ 다음 알림 간격</span>
+        <span id="next-preview" style="color:var(--accent);"></span>
+      </div>
+      <div class="chip-row" id="interval-chips">
+        <button class="chip" data-hr="1.5">1.5시간</button>
+        <button class="chip active" data-hr="2">2시간</button>
+        <button class="chip" data-hr="2.5">2.5시간</button>
+        <button class="chip" data-hr="3">3시간</button>
+        <button class="chip" data-hr="4">4시간</button>
+        <button class="chip" data-hr="custom">직접</button>
+      </div>
+      <div id="custom-hr-wrap" style="display:none; margin-bottom:12px;">
+        <input type="number" id="custom-hr" step="0.5" min="0.5" max="12" placeholder="시간 입력 (예: 2.5)" style="width:100%;" />
+      </div>
+
+      <div class="section-label"><span>📝 체온 · 복용량 · 메모</span></div>
+      <div class="chip-row" id="temp-chips" style="margin-bottom:8px;">
+        <button class="chip" data-temp="37.5">37.5°</button>
+        <button class="chip" data-temp="38.0">38.0°</button>
+        <button class="chip" data-temp="38.5">38.5°</button>
+        <button class="chip" data-temp="39.0">39.0°</button>
+        <button class="chip" data-temp="39.5">39.5°</button>
+      </div>
+      <div class="memo-grid">
+        <input type="number" id="input-temp" step="0.1" min="35" max="43" placeholder="체온 (예: 38.5)" />
+        <input type="number" id="input-dose" step="0.5" min="0.5" max="30" placeholder="복용량 mL (예: 5)" />
+      </div>
+      <input type="text" id="input-memo" class="memo-full" placeholder="특이사항 메모 (예: 오한, 기침, 토함)" />
+
+      <button class="save-btn" id="btn-save">기록하기</button>
+      <div class="sync-status" id="sync-status">로컬 저장소 사용 중 (설정에서 부부 공유 연결 가능)</div>
+    </div>
+
+    <!-- 3. 최근 복용 기록 (중요도 1순위 보조 정보) -->
+    <div class="card">
+      <div class="timeline-header">
+        <h3>📋 최근 복용 기록</h3>
+        <button class="copy-btn" id="btn-copy">🏥 병원 제출용 복사</button>
+      </div>
+      <div id="timeline-list"></div>
+    </div>
+
+    <!-- 4. 동일 성분 경과 시간 & 알림 도구 (중요도 2순위) -->
+    <div class="card">
+      <div class="section-label" style="margin-bottom:8px;"><span>🛡️ 안전 간격 및 알림 도구</span></div>
+      <div class="elapsed-grid" style="margin-top:0; padding-top:0; border-top:none;">
+        <div class="elapsed-box">
+          <div class="title"><span>🔴 빨간약 경과</span><span>기준 4~6h</span></div>
+          <div class="val" id="elapsed-red">-</div>
+        </div>
+        <div class="elapsed-box">
+          <div class="title"><span>🔵 파란약 경과</span><span>기준 6~8h</span></div>
+          <div class="val" id="elapsed-blue">-</div>
+        </div>
+      </div>
+      <div class="status-tools">
+        <button class="btn-sub" id="btn-notif">🔔 웹 알림 켜기</button>
+        <button class="btn-sub" id="btn-ics">📅 캘린더(.ics) 알림</button>
+      </div>
+    </div>
+
+    <!-- 5. 몸무게 기준 참고 용량 안내 (중요도 3순위) -->
+    <div class="dose-guide" id="dose-guide"></div>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h3>⚙️ 아이 정보 및 부부 공유 설정</h3>
+
+      <div class="field">
+        <label>자녀 관리 (이름 / 몸무게 kg)</label>
+        <div id="children-editor"></div>
+        <button class="btn-sub" id="btn-add-child" style="width:100%; margin-top:4px;">+ 자녀 추가</button>
+      </div>
+
+      <div class="field">
+        <label>Google Apps Script 웹 앱 URL (부부 실시간 공유)</label>
+        <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="field">
+        <label>가족 공유 링크 (상대방 카톡으로 전송)</label>
+        <button class="btn-sub" id="btn-share-link" style="width:100%;">🔗 설정 포함 공유 링크 복사</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn-sub" id="btn-close-settings">닫기</button>
+        <button class="save-btn" id="btn-save-settings" style="padding:10px; font-size:0.95rem;">저장 및 동기화</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "fever_tracker_v1";
+    const DEFAULT_STATE = {
+      theme: "dark",
+      gasUrl: "",
+      activeChildId: "c1",
+      children: [
+        { id: "c1", name: "아이1", weight: 12 },
+        { id: "c2", name: "아이2", weight: 18 }
+      ],
+      records: []
+    };
+
+    let state = loadState();
+    let selectedTimestamp = Date.now();
+    let selectedDrug = "red";
+    let selectedIntervalHours = 2;
+    let editingRecordId = null;
+    let lastNotifiedKey = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {}
+      return structuredClone(DEFAULT_STATE);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    (function checkUrlParams() {
+      const params = new URLSearchParams(location.search);
+      const gas = params.get("gas");
+      if (gas && gas.startsWith("https://")) {
+        state.gasUrl = gas;
+        saveState();
+      }
+    })();
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("btn-theme").textContent = state.theme === "dark" ? "🌙" : "☀️";
+      document.getElementById("meta-theme-color").setAttribute("content", state.theme === "dark" ? "#0f172a" : "#f1f5f9");
+    }
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function formatHHMM(ts) {
+      const d = new Date(ts);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDateLabel(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const target = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const diffDays = Math.round((target - today) / 86400000);
+      if (diffDays === 0) return "오늘";
+      if (diffDays === -1) return "어제";
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function formatDuration(ms) {
+      const totalMin = Math.max(0, Math.floor(ms / 60000));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h === 0) return `${m}분`;
+      return `${h}시간 ${m}분`;
+    }
+
+    function getActiveChild() {
+      return state.children.find(c => c.id === state.activeChildId) || state.children[0];
+    }
+
+    function getChildRecords(childId = state.activeChildId) {
+      return state.records
+        .filter(r => r.childId === childId)
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    function setSelectedTime(ts) {
+      selectedTimestamp = ts;
+      document.getElementById("input-time").value = formatHHMM(ts);
+      document.getElementById("date-hint").textContent = `${formatDateLabel(ts)} ${formatHHMM(ts)}`;
+      updateNextPreview();
+      checkSafetyWarning();
+    }
+
+    document.querySelectorAll("#time-chips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#time-chips .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const min = Number(btn.dataset.min);
+        if (min === 0) {
+          setSelectedTime(Date.now());
+        } else {
+          setSelectedTime(selectedTimestamp + min * 60000);
+        }
+      });
+    });
+
+    document.getElementById("input-time").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (!val) return;
+      const [hh, mm] = val.split(":").map(Number);
+      const now = new Date();
+      let candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0).getTime();
+      if (candidate - Date.now() > 6 * 3600000) {
+        candidate -= 86400000;
+      }
+      document.querySelectorAll("#time-chips .chip").forEach(b => b.classList.remove("active"));
+      setSelectedTime(candidate);
+    });
+
+    function selectDrug(drug) {
+      selectedDrug = drug;
+      document.getElementById("btn-red").classList.toggle("selected", drug === "red");
+      document.getElementById("btn-blue").classList.toggle("selected", drug === "blue");
+      checkSafetyWarning();
+    }
+
+    document.getElementById("btn-red").addEventListener("click", () => selectDrug("red"));
+    document.getElementById("btn-blue").addEventListener("click", () => selectDrug("blue"));
+
+    function applySmartDefaultDrug() {
+      const recs = getChildRecords();
+      document.querySelectorAll(".rec-tag").forEach(el => el.remove());
+
+      let recommended = "red";
+      if (recs.length > 0) {
+        recommended = recs[0].drug === "red" ? "blue" : "red";
+      }
+      const targetBtn = document.getElementById(recommended === "red" ? "btn-red" : "btn-blue");
+      const tag = document.createElement("span");
+      tag.className = "rec-tag";
+      tag.textContent = "추천";
+      targetBtn.appendChild(tag);
+      selectDrug(recommended);
+    }
+
+    function checkSafetyWarning() {
+      const recs = getChildRecords().filter(r => r.id !== editingRecordId);
+      const lastSame = recs.find(r => r.drug === selectedDrug);
+      const warnEl = document.getElementById("warn-banner");
+      if (!lastSame) {
+        warnEl.classList.remove("show");
+        return;
+      }
+      const diffHours = (selectedTimestamp - lastSame.timestamp) / 3600000;
+      const minSafe = selectedDrug === "red" ? 4 : 6;
+      const drugName = selectedDrug === "red" ? "빨간약(아세트아미노펜)" : "파란약(이부/덱시부프로펜)";
+
+      if (diffHours >= 0 && diffHours < minSafe) {
+        warnEl.textContent = `⚠️ 주의: 동일 계열(${drugName}) 복용 후 ${formatDuration(selectedTimestamp - lastSame.timestamp)}만 경과했습니다! (권장 최소 간격 ${minSafe}시간)`;
+        warnEl.classList.add("show");
+      } else {
+        warnEl.classList.remove("show");
+      }
+    }
+
+    document.querySelectorAll("#interval-chips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#interval-chips .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const val = btn.dataset.hr;
+        const wrap = document.getElementById("custom-hr-wrap");
+        if (val === "custom") {
+          wrap.style.display = "block";
+          const customVal = parseFloat(document.getElementById("custom-hr").value);
+          if (customVal > 0) selectedIntervalHours = customVal;
+        } else {
+          wrap.style.display = "none";
+          selectedIntervalHours = parseFloat(val);
+        }
+        updateNextPreview();
+      });
+    });
+
+    document.getElementById("custom-hr").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (v > 0) {
+        selectedIntervalHours = v;
+        updateNextPreview();
+      }
+    });
+
+    function updateNextPreview() {
+      const nextTs = selectedTimestamp + selectedIntervalHours * 3600000;
+      document.getElementById("next-preview").textContent = `예정 ${formatHHMM(nextTs)}`;
+    }
+
+    document.querySelectorAll("#temp-chips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("input-temp").value = btn.dataset.temp;
+      });
+    });
+
+    function renderChildTabs() {
+      const wrap = document.getElementById("child-tabs");
+      wrap.innerHTML = "";
+      state.children.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = `child-tab ${c.id === state.activeChildId ? "active" : ""}`;
+        btn.innerHTML = `${escapeHtml(c.name)}<small>${c.weight}kg</small>`;
+        btn.addEventListener("click", () => {
+          state.activeChildId = c.id;
+          saveState();
+          renderAll();
+        });
+
+        if (state.children.length > 1) {
+          const del = document.createElement("span");
+          del.className = "child-del";
+          del.textContent = "×";
+          del.title = "아이 삭제";
+          del.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (!confirm(`'${c.name}' 탭을 삭제할까요?`)) return;
+            state.children = state.children.filter(x => x.id !== c.id);
+            if (state.activeChildId === c.id) {
+              state.activeChildId = state.children[0].id;
+            }
+            saveState();
+            renderAll();
+            showToast(`${c.name} 삭제됨`);
+            if (state.gasUrl) await pushToGas("save_children", state.children);
+          });
+          btn.appendChild(del);
+        }
+
+        wrap.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.className = "child-add-btn";
+      addBtn.textContent = "+ 추가";
+      addBtn.title = "아이 추가";
+      addBtn.addEventListener("click", async () => {
+        const name = prompt("추가할 아이 이름:", `아이${state.children.length + 1}`);
+        if (!name || !name.trim()) return;
+        const wRaw = prompt(`'${name.trim()}'의 몸무게(kg):`, "12");
+        const weight = parseFloat(wRaw) > 0 ? parseFloat(wRaw) : 12;
+        const newChild = { id: `c_${Date.now()}`, name: name.trim(), weight };
+        state.children.push(newChild);
+        state.activeChildId = newChild.id;
+        saveState();
+        renderAll();
+        showToast(`${newChild.name} (${newChild.weight}kg) 추가됨`);
+        if (state.gasUrl) await pushToGas("save_children", state.children);
+      });
+      wrap.appendChild(addBtn);
+    }
+
+    function renderDoseGuide() {
+      const c = getActiveChild();
+      const w = Number(c.weight) || 10;
+      const acetMin = (w * 0.31).toFixed(1), acetMax = (w * 0.47).toFixed(1);
+      const ibuMin = (w * 0.25).toFixed(1), ibuMax = (w * 0.50).toFixed(1);
+      const dexiMin = (w * 0.42).toFixed(1), dexiMax = (w * 0.58).toFixed(1);
+
+      document.getElementById("dose-guide").innerHTML = `
+        <strong>${escapeHtml(c.name)} (${w}kg) 1회 참고 용량</strong> ·
+        🔴 아세트아미노펜(32mg/mL) <b>${acetMin}~${acetMax}mL</b> ·
+        🔵 이부프로펜(20mg/mL) <b>${ibuMin}~${ibuMax}mL</b> / 덱시부프로펜(12mg/mL) <b>${dexiMin}~${dexiMax}mL</b>
+        <span class="dose-disclaimer">※ 제품 농도·아이 상태에 따라 다르므로 반드시 의사·약사 지시 및 제품 라벨을 우선 확인하세요.</span>
+      `;
+    }
+
+    function renderDashboard() {
+      const recs = getChildRecords();
+      const card = document.getElementById("status-card");
+      const nextEl = document.getElementById("status-next");
+      const cdEl = document.getElementById("status-countdown");
+      card.classList.remove("next-red", "next-blue");
+
+      if (recs.length === 0) {
+        nextEl.textContent = "기록 없음";
+        cdEl.textContent = "첫 복용을 기록하면 카운트다운이 시작됩니다";
+        cdEl.classList.remove("due");
+      } else {
+        const latest = recs[0];
+        const nextDrug = latest.drug === "red" ? "blue" : "red";
+        const nextLabel = nextDrug === "red" ? "빨간약" : "파란약";
+        const nextTs = latest.timestamp + (latest.intervalHours || 2) * 3600000;
+        const diff = nextTs - Date.now();
+
+        card.classList.add(nextDrug === "red" ? "next-red" : "next-blue");
+        nextEl.innerHTML = `<span class="badge-drug ${nextDrug === "red" ? "badge-red" : "badge-blue"}">${nextLabel}</span> ${formatHHMM(nextTs)}`;
+
+        if (diff <= 0) {
+          cdEl.textContent = `⏰ 복용 시각 도달 (${formatDuration(-diff)} 경과)`;
+          cdEl.classList.add("due");
+          triggerWebNotification(latest.id, nextLabel, nextTs);
+        } else {
+          cdEl.textContent = `남은 시간 ${formatDuration(diff)}`;
+          cdEl.classList.remove("due");
+        }
+      }
+
+      const lastRed = recs.find(r => r.drug === "red");
+      const lastBlue = recs.find(r => r.drug === "blue");
+      const redEl = document.getElementById("elapsed-red");
+      const blueEl = document.getElementById("elapsed-blue");
+
+      if (lastRed) {
+        const ms = Date.now() - lastRed.timestamp;
+        const ok = ms >= 4 * 3600000;
+        redEl.textContent = `${formatDuration(ms)} 전`;
+        redEl.className = `val ${ok ? "safe-ok" : "safe-warn"}`;
+      } else {
+        redEl.textContent = "기록 없음";
+        redEl.className = "val";
+      }
+
+      if (lastBlue) {
+        const ms = Date.now() - lastBlue.timestamp;
+        const ok = ms >= 6 * 3600000;
+        blueEl.textContent = `${formatDuration(ms)} 전`;
+        blueEl.className = `val ${ok ? "safe-ok" : "safe-warn"}`;
+      } else {
+        blueEl.textContent = "기록 없음";
+        blueEl.className = "val";
+      }
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById("timeline-list");
+      const recs = getChildRecords();
+      if (recs.length === 0) {
+        list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px 0; font-size:0.9rem;">아직 복용 기록이 없습니다.</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      recs.slice(0, 30).forEach(r => {
+        const item = document.createElement("div");
+        item.className = "log-item";
+        const badge = r.drug === "red"
+          ? `<span class="badge-drug badge-red">🔴 빨간약</span>`
+          : `<span class="badge-drug badge-blue">🔵 파란약</span>`;
+        const tempBadge = r.temp ? `<span class="log-temp">${r.temp}°C</span>` : "";
+        const doseTxt = r.dose ? `${r.dose}mL` : "";
+        const memoTxt = r.memo ? escapeHtml(r.memo) : "";
+        const meta = [doseTxt, memoTxt].filter(Boolean).join(" · ");
+
+        item.innerHTML = `
+          <div class="log-left">
+            <div class="log-top">
+              ${badge}
+              <span class="log-time">${formatDateLabel(r.timestamp)} ${formatHHMM(r.timestamp)}</span>
+              ${tempBadge}
+            </div>
+            <div class="log-meta">${meta || "메모 없음"} (다음 알림 +${r.intervalHours}h)</div>
+          </div>
+          <div class="log-actions">
+            <button class="mini-btn" onclick="editRecord('${r.id}')">수정</button>
+            <button class="mini-btn" onclick="deleteRecord('${r.id}')">삭제</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderAll() {
+      renderChildTabs();
+      renderDoseGuide();
+      renderDashboard();
+      renderTimeline();
+      applySmartDefaultDrug();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[s]));
+    }
+
+    document.getElementById("btn-save").addEventListener("click", async () => {
+      const temp = document.getElementById("input-temp").value.trim();
+      const dose = document.getElementById("input-dose").value.trim();
+      const memo = document.getElementById("input-memo").value.trim();
+
+      const recs = getChildRecords().filter(r => r.id !== editingRecordId);
+      const lastSame = recs.find(r => r.drug === selectedDrug);
+      const minSafe = selectedDrug === "red" ? 4 : 6;
+      if (lastSame && (selectedTimestamp - lastSame.timestamp) / 3600000 < minSafe && (selectedTimestamp - lastSame.timestamp) >= 0) {
+        if (!confirm(`동일 계열 약을 ${minSafe}시간 이내에 다시 기록하려고 합니다. 계속 저장할까요?`)) return;
+      }
+
+      const record = {
+        id: editingRecordId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        childId: state.activeChildId,
+        drug: selectedDrug,
+        timestamp: selectedTimestamp,
+        intervalHours: selectedIntervalHours,
+        temp: temp || "",
+        dose: dose || "",
+        memo: memo || "",
+        updatedAt: Date.now()
+      };
+
+      if (editingRecordId) {
+        const idx = state.records.findIndex(r => r.id === editingRecordId);
+        if (idx >= 0) state.records[idx] = record;
+        editingRecordId = null;
+        document.getElementById("btn-save").textContent = "기록하기";
+      } else {
+        state.records.push(record);
+      }
+
+      saveState();
+      document.getElementById("input-temp").value = "";
+      document.getElementById("input-dose").value = "";
+      document.getElementById("input-memo").value = "";
+      setSelectedTime(Date.now());
+      renderAll();
+      showToast("복용 기록이 저장되었습니다.");
+
+      if (state.gasUrl) {
+        await pushToGas("upsert", record);
+      }
+    });
+
+    window.editRecord = function(id) {
+      const r = state.records.find(x => x.id === id);
+      if (!r) return;
+      editingRecordId = id;
+      setSelectedTime(r.timestamp);
+      selectDrug(r.drug);
+      selectedIntervalHours = r.intervalHours || 2;
+      document.getElementById("input-temp").value = r.temp || "";
+      document.getElementById("input-dose").value = r.dose || "";
+      document.getElementById("input-memo").value = r.memo || "";
+      document.getElementById("btn-save").textContent = "수정 완료";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteRecord = async function(id) {
+      if (!confirm("이 복용 기록을 삭제할까요?")) return;
+      state.records = state.records.filter(r => r.id !== id);
+      saveState();
+      renderAll();
+      showToast("삭제되었습니다.");
+      if (state.gasUrl) {
+        await pushToGas("delete", { id });
+      }
+    };
+
+    document.getElementById("btn-notif").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        alert("이 브라우저는 웹 알림을 지원하지 않습니다. 오른쪽 '캘린더(.ics) 알림'을 이용해 주세요.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        showToast("웹 알림이 활성화되었습니다.");
+      } else {
+        alert("알림 권한이 거부되었습니다. 브라우저 설정 또는 캘린더(.ics) 알림을 이용해 주세요.");
+      }
+    });
+
+    function triggerWebNotification(recordId, nextLabel, nextTs) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const key = `${recordId}_${nextTs}`;
+      if (lastNotifiedKey === key) return;
+      lastNotifiedKey = key;
+      new Notification("💊 해열제 교차복용 알림", {
+        body: `${getActiveChild().name}: [${nextLabel}] 복용 예정 시각(${formatHHMM(nextTs)})입니다.`,
+        tag: "fever-reminder"
+      });
+    }
+
+    document.getElementById("btn-ics").addEventListener("click", () => {
+      const recs = getChildRecords();
+      if (recs.length === 0) {
+        alert("먼저 복용 기록을 1건 이상 저장해 주세요.");
+        return;
+      }
+      const latest = recs[0];
+      const nextDrug = latest.drug === "red" ? "파란약(이부/덱시부프로펜)" : "빨간약(아세트아미노펜)";
+      const nextTs = latest.timestamp + (latest.intervalHours || 2) * 3600000;
+      const endTs = nextTs + 10 * 60000;
+
+      const toIcsUtc = (ts) => {
+        const d = new Date(ts);
+        return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      };
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//FeverTracker//KR",
+        "BEGIN:VEVENT",
+        `UID:fever-${latest.id}@local`,
+        `DTSTAMP:${toIcsUtc(Date.now())}`,
+        `DTSTART:${toIcsUtc(nextTs)}`,
+        `DTEND:${toIcsUtc(endTs)}`,
+        `SUMMARY:[해열제] ${getActiveChild().name} - ${nextDrug} 복용`,
+        `DESCRIPTION:교차 복용 예정 시각입니다. 체온 확인 후 복용하세요.`,
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:해열제 복용 시간입니다!",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `해열제알림_${formatHHMM(nextTs).replace(":", "")}.ics`;
+      a.click();
+      showToast("캘린더(.ics) 알림 파일을 생성했습니다.");
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      const c = getActiveChild();
+      const cutoff = Date.now() - 48 * 3600000;
+      const recs = getChildRecords().filter(r => r.timestamp >= cutoff).reverse();
+      if (recs.length === 0) {
+        alert("최근 48시간 내 복용 기록이 없습니다.");
+        return;
+      }
+      const lines = [`[${c.name} (${c.weight}kg) 최근 48시간 해열제 복용 기록]`];
+      recs.forEach(r => {
+        const drug = r.drug === "red" ? "빨간약(아세트아미노펜)" : "파란약(이부/덱시부프로펜)";
+        const dt = new Date(r.timestamp);
+        const timeStr = `${dt.getMonth() + 1}/${dt.getDate()} ${formatHHMM(r.timestamp)}`;
+        const details = [
+          r.temp ? `체온 ${r.temp}°C` : "",
+          r.dose ? `${r.dose}mL` : "",
+          r.memo || ""
+        ].filter(Boolean).join(", ");
+        lines.push(`- ${timeStr} | ${drug}${details ? " (" + details + ")" : ""}`);
+      });
+
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("병원 제출용 요약이 복사되었습니다!");
+      } catch (e) {
+        prompt("아래 내용을 복사하세요:", lines.join("\n"));
+      }
+    });
+
+    function updateSyncLabel() {
+      const el = document.getElementById("sync-status");
+      const lbl = document.getElementById("sync-label");
+      if (state.gasUrl) {
+        el.textContent = "☁️ Google Sheets 부부 공유 연결됨";
+        lbl.textContent = "동기화";
+      } else {
+        el.textContent = "로컬 저장소 사용 중 (설정에서 부부 공유 연결 가능)";
+        lbl.textContent = "로컬";
+      }
+    }
+
+    async function fetchFromGas() {
+      if (!state.gasUrl) return;
+      try {
+        document.getElementById("sync-label").textContent = "불러오는 중";
+        const res = await fetch(`${state.gasUrl}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data && Array.isArray(data.records)) {
+          state.records = data.records.map(r => ({
+            ...r,
+            timestamp: Number(r.timestamp),
+            intervalHours: Number(r.intervalHours) || 2,
+            updatedAt: Number(r.updatedAt) || Date.now()
+          }));
+          if (Array.isArray(data.children) && data.children.length > 0) {
+            state.children = data.children;
+          }
+          saveState();
+          renderAll();
+          showToast("부부 공유 기록을 동기화했습니다.");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("동기화 실패: GAS URL을 확인하세요.");
+      } finally {
+        updateSyncLabel();
+      }
+    }
+
+    async function pushToGas(action, payload) {
+      if (!state.gasUrl) return;
+      try {
+        await fetch(state.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, payload, children: state.children })
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById("btn-sync").addEventListener("click", () => {
+      if (!state.gasUrl) {
+        openSettings();
+      } else {
+        fetchFromGas();
+      }
+    });
+
+    function openSettings() {
+      document.getElementById("input-gas-url").value = state.gasUrl || "";
+      renderChildrenEditor();
+      document.getElementById("settings-modal").classList.add("open");
+    }
+
+    function renderChildrenEditor() {
+      const wrap = document.getElementById("children-editor");
+      wrap.innerHTML = "";
+      state.children.forEach((c, idx) => {
+        const row = document.createElement("div");
+        row.className = "child-edit-row";
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(c.name)}" data-idx="${idx}" data-k="name" placeholder="이름" />
+          <input type="number" value="${c.weight}" data-idx="${idx}" data-k="weight" placeholder="kg" step="0.5" />
+          <button class="mini-btn" data-del="${idx}">삭제</button>
+        `;
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.children.length <= 1) return alert("최소 1명의 아이가 필요합니다.");
+          state.children.splice(Number(btn.dataset.del), 1);
+          renderChildrenEditor();
+        });
+      });
+    }
+
+    document.getElementById("btn-add-child").addEventListener("click", () => {
+      state.children.push({ id: `c_${Date.now()}`, name: `아이${state.children.length + 1}`, weight: 15 });
+      renderChildrenEditor();
+    });
+
+    document.getElementById("btn-settings").addEventListener("click", openSettings);
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      document.getElementById("settings-modal").classList.remove("open");
+    });
+
+    document.getElementById("btn-save-settings").addEventListener("click", async () => {
+      document.querySelectorAll("#children-editor input").forEach(inp => {
+        const idx = Number(inp.dataset.idx);
+        const k = inp.dataset.k;
+        state.children[idx][k] = k === "weight" ? Number(inp.value) || 10 : inp.value.trim() || "아이";
+      });
+      state.gasUrl = document.getElementById("input-gas-url").value.trim();
+      if (!state.children.some(c => c.id === state.activeChildId)) {
+        state.activeChildId = state.children[0].id;
+      }
+      saveState();
+      updateSyncLabel();
+      renderAll();
+      document.getElementById("settings-modal").classList.remove("open");
+
+      if (state.gasUrl) {
+        await pushToGas("save_children", state.children);
+        await fetchFromGas();
+      } else {
+        showToast("설정이 저장되었습니다.");
+      }
+    });
+
+    document.getElementById("btn-share-link").addEventListener("click", async () => {
+      const url = document.getElementById("input-gas-url").value.trim();
+      if (!url) return alert("먼저 Google Apps Script URL을 입력해 주세요.");
+      const shareUrl = `${location.origin}${location.pathname}?gas=${encodeURIComponent(url)}`;
+      await navigator.clipboard.writeText(shareUrl);
+      showToast("공유 링크가 복사되었습니다! 배우자에게 보내세요.");
+    });
+
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    applyTheme();
+    updateSyncLabel();
+    setSelectedTime(Date.now());
+    renderAll();
+    if (state.gasUrl) fetchFromGas();
+    setInterval(renderDashboard, 30000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "해열제 교차복용 기록",
+  "short_name": "해열제 기록",
+  "description": "아이 열날 때 아세트아미노펜(빨간약)과 이부/덱시부프로펜(파란약) 2시간 교차복용 기록 및 부부 공유 PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f172a'/%3E%3Ccircle cx='68' cy='96' r='38' fill='%23ef4444'/%3E%3Ccircle cx='124' cy='96' r='38' fill='%233b82f6'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ccircle cx='180' cy='256' r='102' fill='%23ef4444'/%3E%3Ccircle cx='332' cy='256' r='102' fill='%233b82f6'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
