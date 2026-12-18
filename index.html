@@ -215,11 +215,36 @@
     }
 
     .status-countdown {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
       color: var(--accent);
     }
     .status-countdown.due { color: var(--amber); }
+
+    .alarm-ringing-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px solid var(--red);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .alarm-ringing-bar.show { display: flex; }
+    .alarm-stop-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
     .badge-drug {
       display: inline-block;
@@ -575,14 +600,19 @@
 
     <div class="child-tabs" id="child-tabs"></div>
 
-    <!-- 1. 다음 복용 예정 (초컴팩트 요약 카드) -->
+    <!-- 1. 다음 복용 예정 (타이머 & 알람시계) -->
     <div class="card status-card" id="status-card">
       <div class="status-main">
         <div>
           <div class="status-label">다음 복용 예정</div>
           <div class="status-next" id="status-next">기록 없음</div>
-          <div class="status-countdown" id="status-countdown">첫 복용을 기록하면 카운트다운이 시작됩니다</div>
+          <div class="status-countdown" id="status-countdown">첫 복용을 기록하면 타이머가 시작됩니다</div>
         </div>
+        <button class="icon-btn" id="btn-alarm-toggle" title="알람음 켜기/끄기">🔊 알람 ON</button>
+      </div>
+      <div class="alarm-ringing-bar" id="alarm-ringing-bar">
+        <span>⏰ 복용 시간입니다!</span>
+        <button class="alarm-stop-btn" id="btn-stop-alarm">알람 끄기</button>
       </div>
     </div>
 
@@ -677,7 +707,8 @@
       </div>
       <div class="status-tools">
         <button class="btn-sub" id="btn-notif">🔔 웹 알림 켜기</button>
-        <button class="btn-sub" id="btn-ics">📅 캘린더(.ics) 알림</button>
+        <button class="btn-sub" id="btn-alarm-test">🔊 알람음 테스트</button>
+        <button class="btn-sub" id="btn-ics">📅 캘린더(.ics)</button>
       </div>
     </div>
 
@@ -733,6 +764,67 @@
     let selectedIntervalHours = 2;
     let editingRecordId = null;
     let lastNotifiedKey = "";
+    let alarmEnabled = true;
+    let alarmTimerId = null;
+    let audioCtx = null;
+    let dismissedAlarmKey = "";
+
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playBeepPattern() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      [0, 0.22, 0.44].forEach((offset, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = i === 2 ? 1046.5 : 880;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.19);
+      });
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 400]);
+    }
+
+    function startAlarmLoop(key) {
+      if (!alarmEnabled || dismissedAlarmKey === key || alarmTimerId) return;
+      document.getElementById("alarm-ringing-bar").classList.add("show");
+      playBeepPattern();
+      alarmTimerId = setInterval(() => {
+        if (!alarmEnabled || dismissedAlarmKey === key) {
+          stopAlarmLoop();
+          return;
+        }
+        playBeepPattern();
+      }, 2500);
+    }
+
+    function stopAlarmLoop(markDismissedKey) {
+      if (alarmTimerId) {
+        clearInterval(alarmTimerId);
+        alarmTimerId = null;
+      }
+      if (markDismissedKey) dismissedAlarmKey = markDismissedKey;
+      document.getElementById("alarm-ringing-bar").classList.remove("show");
+    }
+
+    function formatTimerHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
 
     function loadState() {
       try {
@@ -1022,10 +1114,13 @@
         if (diff <= 0) {
           cdEl.textContent = `⏰ 복용 시각 도달 (${formatDuration(-diff)} 경과)`;
           cdEl.classList.add("due");
+          const alarmKey = `${latest.id}_${nextTs}`;
           triggerWebNotification(latest.id, nextLabel, nextTs);
+          if (-diff < 10 * 60000) startAlarmLoop(alarmKey);
         } else {
-          cdEl.textContent = `남은 시간 ${formatDuration(diff)}`;
+          cdEl.textContent = `⏱️ 남은 시간 ${formatTimerHMS(diff)}`;
           cdEl.classList.remove("due");
+          stopAlarmLoop();
         }
       }
 
@@ -1176,28 +1271,69 @@
       }
     };
 
+    document.getElementById("btn-alarm-toggle").addEventListener("click", () => {
+      ensureAudioCtx();
+      alarmEnabled = !alarmEnabled;
+      document.getElementById("btn-alarm-toggle").textContent = alarmEnabled ? "🔊 알람 ON" : "🔇 무음";
+      if (!alarmEnabled) stopAlarmLoop();
+      showToast(alarmEnabled ? "타이머 알람음이 켜졌습니다." : "타이머 알람음이 꺼졌습니다.");
+    });
+
+    document.getElementById("btn-alarm-test").addEventListener("click", () => {
+      ensureAudioCtx();
+      playBeepPattern();
+      showToast("알람음과 진동을 테스트했습니다.");
+    });
+
+    document.getElementById("btn-stop-alarm").addEventListener("click", () => {
+      const recs = getChildRecords();
+      if (recs.length > 0) {
+        const latest = recs[0];
+        const nextTs = latest.timestamp + (latest.intervalHours || 2) * 3600000;
+        stopAlarmLoop(`${latest.id}_${nextTs}`);
+      } else {
+        stopAlarmLoop();
+      }
+    });
+
     document.getElementById("btn-notif").addEventListener("click", async () => {
+      ensureAudioCtx();
       if (!("Notification" in window)) {
-        alert("이 브라우저는 웹 알림을 지원하지 않습니다. 오른쪽 '캘린더(.ics) 알림'을 이용해 주세요.");
+        alert("이 브라우저는 웹 알림을 지원하지 않습니다. '캘린더(.ics)' 또는 '알람 ON'을 이용해 주세요.");
         return;
       }
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
         showToast("웹 알림이 활성화되었습니다.");
       } else {
-        alert("알림 권한이 거부되었습니다. 브라우저 설정 또는 캘린더(.ics) 알림을 이용해 주세요.");
+        alert("브라우저 알림 권한이 차단되어 있습니다.\nChrome 설정 → 사이트 설정 → 알림 → 차단됨 목록에서 허용으로 변경해 주세요.");
       }
     });
 
-    function triggerWebNotification(recordId, nextLabel, nextTs) {
+    async function triggerWebNotification(recordId, nextLabel, nextTs) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const key = `${recordId}_${nextTs}`;
       if (lastNotifiedKey === key) return;
       lastNotifiedKey = key;
-      new Notification("💊 해열제 교차복용 알림", {
-        body: `${getActiveChild().name}: [${nextLabel}] 복용 예정 시각(${formatHHMM(nextTs)})입니다.`,
-        tag: "fever-reminder"
-      });
+
+      const title = "⏰ 해열제 교차복용 알람";
+      const options = {
+        body: `${getActiveChild().name}: [${nextLabel}] 복용 시간(${formatHHMM(nextTs)})입니다!`,
+        tag: "fever-reminder",
+        requireInteraction: true,
+        vibrate: [400, 200, 400, 200, 400]
+      };
+
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, options);
+            return;
+          }
+        }
+        new Notification(title, options);
+      } catch (e) {}
     }
 
     document.getElementById("btn-ics").addEventListener("click", () => {
@@ -1413,7 +1549,7 @@
     setSelectedTime(Date.now());
     renderAll();
     if (state.gasUrl) fetchFromGas();
-    setInterval(renderDashboard, 30000);
+    setInterval(renderDashboard, 1000);
   </script>
 </body>
 </html>
