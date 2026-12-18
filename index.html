@@ -611,7 +611,7 @@
         <button class="icon-btn" id="btn-alarm-toggle" title="알람음 켜기/끄기">🔊 알람 ON</button>
       </div>
       <div class="alarm-ringing-bar" id="alarm-ringing-bar">
-        <span>⏰ 복용 시간입니다!</span>
+        <span id="alarm-ringing-text">⏰ 복용 시간입니다!</span>
         <button class="alarm-stop-btn" id="btn-stop-alarm">알람 끄기</button>
       </div>
     </div>
@@ -766,6 +766,8 @@
     let lastNotifiedKey = "";
     let alarmEnabled = true;
     let alarmTimerId = null;
+    let alarmStartedAt = 0;
+    let activeAlarmKey = "";
     let audioCtx = null;
     let dismissedAlarmKey = "";
 
@@ -777,36 +779,57 @@
       return audioCtx;
     }
 
-    function playBeepPattern() {
+    function vibratePattern() {
+      if (navigator.vibrate) {
+        navigator.vibrate([600, 250, 600, 250, 600]);
+      }
+    }
+
+    function playBeepPattern(volume = 0.85) {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
       [0, 0.22, 0.44].forEach((offset, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = i === 2 ? 1046.5 : 880;
+        osc.type = "triangle";
+        osc.frequency.value = i === 2 ? 1174.66 : 880;
         gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
-        gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + offset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.19);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(ctx.currentTime + offset);
-        osc.stop(ctx.currentTime + offset + 0.19);
+        osc.stop(ctx.currentTime + offset + 0.2);
       });
-      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 400]);
     }
 
     function startAlarmLoop(key) {
-      if (!alarmEnabled || dismissedAlarmKey === key || alarmTimerId) return;
-      document.getElementById("alarm-ringing-bar").classList.add("show");
-      playBeepPattern();
-      alarmTimerId = setInterval(() => {
+      if (!alarmEnabled || dismissedAlarmKey === key || activeAlarmKey === key) return;
+      activeAlarmKey = key;
+      alarmStartedAt = Date.now();
+      const bar = document.getElementById("alarm-ringing-bar");
+      const txt = document.getElementById("alarm-ringing-text");
+      bar.classList.add("show");
+
+      const tickAlarm = () => {
         if (!alarmEnabled || dismissedAlarmKey === key) {
           stopAlarmLoop();
           return;
         }
-        playBeepPattern();
-      }, 2500);
+        const elapsedSec = Math.floor((Date.now() - alarmStartedAt) / 1000);
+        vibratePattern();
+        if (elapsedSec < 15) {
+          txt.textContent = `📳 진동 알림 중... (${15 - elapsedSec}초 후 소리 전환)`;
+        } else {
+          // 15초 경과 후: 끌 때까지 점진적으로 큰 소리 + 진동 반복
+          const vol = elapsedSec < 30 ? 0.55 : (elapsedSec < 45 ? 0.8 : 1.0);
+          txt.textContent = "🔊 복용 시간! 알람 울리는 중";
+          playBeepPattern(vol);
+        }
+      };
+
+      tickAlarm();
+      alarmTimerId = setInterval(tickAlarm, 2000);
     }
 
     function stopAlarmLoop(markDismissedKey) {
@@ -814,6 +837,9 @@
         clearInterval(alarmTimerId);
         alarmTimerId = null;
       }
+      if (navigator.vibrate) navigator.vibrate(0);
+      activeAlarmKey = "";
+      alarmStartedAt = 0;
       if (markDismissedKey) dismissedAlarmKey = markDismissedKey;
       document.getElementById("alarm-ringing-bar").classList.remove("show");
     }
@@ -1116,7 +1142,7 @@
           cdEl.classList.add("due");
           const alarmKey = `${latest.id}_${nextTs}`;
           triggerWebNotification(latest.id, nextLabel, nextTs);
-          if (-diff < 10 * 60000) startAlarmLoop(alarmKey);
+          startAlarmLoop(alarmKey);
         } else {
           cdEl.textContent = `⏱️ 남은 시간 ${formatTimerHMS(diff)}`;
           cdEl.classList.remove("due");
@@ -1281,8 +1307,9 @@
 
     document.getElementById("btn-alarm-test").addEventListener("click", () => {
       ensureAudioCtx();
-      playBeepPattern();
-      showToast("알람음과 진동을 테스트했습니다.");
+      vibratePattern();
+      playBeepPattern(0.85);
+      showToast("알람음과 진동을 테스트했습니다. (실제 알람은 진동 15초 후 소리 전환)");
     });
 
     document.getElementById("btn-stop-alarm").addEventListener("click", () => {
